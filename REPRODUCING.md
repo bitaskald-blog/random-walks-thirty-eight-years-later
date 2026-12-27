@@ -38,6 +38,7 @@ Remake the measurements and the videos (the videos also need ffmpeg):
     python3 sweep.py snow-packing.csv
     python3 sweep.py --compare --runs 1000 snow-one-or-many.csv
     python3 gaps.py snow-gaps.csv
+    python3 gaps.py --compare --runs 1000 snow-one-or-many-gaps.csv
     uv run wander.py snow-wander-steps.csv --png snow-wander.png
     uv run video.py snow-growing.mp4
     uv run video.py wander snow-wander.mp4
@@ -70,6 +71,8 @@ at a time (`single`) with many at once (`many`), 1,000 runs of each.
 [snow-gaps.csv](https://bitaskald.com/blog/assets/snow/snow-gaps.csv) has one row per run: the score, the run number,
 and how many horizontal gaps in the bottom half were 1 dot wide, 2 dots wide and so on.
 A gap has snow on both sides, so empty dots at the edge of the screen are not counted.
+[snow-one-or-many-gaps.csv](https://bitaskald.com/blog/assets/snow/snow-one-or-many-gaps.csv) counts them for the
+1,000 runs of each kind in snow-one-or-many.csv.
 
 [snow-wander-steps.csv](https://bitaskald.com/blog/assets/snow/snow-wander-steps.csv) has one row per dust mote, in the order
 they were placed: the average steps over 500 runs, the steps that 10% and 90% of the

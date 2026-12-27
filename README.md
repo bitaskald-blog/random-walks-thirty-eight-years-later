@@ -132,6 +132,15 @@ My 1988 program dropped one point at a time. The program I used here drops many 
 
 Over 1,000 runs of each, the average density was 25.1% for one at a time and 25.4% for many at a time. [Download all 2,000 results](https://bitaskald.com/blog/assets/snow/snow-one-or-many.csv).
 
+I compared the histograms of their gaps too, using the same 1,000 runs of each.
+
+<figure>
+<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-one-or-many-gaps.svg" alt="Bar chart of the share of gaps by length, with one bar for one at a time and one for many at a time at each length from 1 to 12 pixels. The two bars are almost the same height at every length, starting at 23.4 and 23.7 percent for gaps 1 pixel long." /></p>
+<figcaption>How long the gaps are when the snowflakes fall one at a time and many at a time. <a href="https://bitaskald.com/blog/assets/snow/snow-one-or-many-gaps.csv">Download the results</a>.</figcaption>
+</figure>
+
+They’re almost the same. The average gap was 3.64 pixels for one at a time and 3.60 pixels for many at a time. That’s a difference of less than 1%, compared to 37% between a score of 0 and a score of 1.
+
 So I’ve finally answered my 38-year-old question. Does the direction distribution matter?
 
 If you’re measuring how much snow there is, a little bit.
