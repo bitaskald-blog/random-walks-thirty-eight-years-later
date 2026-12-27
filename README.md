@@ -59,7 +59,7 @@ So it’s December of 2026 and I remember my December 1988 question that I left 
 
 In these diagrams and plots the score is the probability that we’ll move down to the left or down to the right instead of just down. A score of 1 means we always move down-left or down-right, with equal probability. A score of 0 means we always move straight down. At 0, we have ballistic deposition in its next-nearest-neighbor form, where touching at a corner counts.
 
-The left and right edges of the screen act like walls. If a snowflake at an edge would move off the screen, it moves down and inward instead. It never comes back in on the other side.
+The left and right edges of the screen act like walls. If a snowflake at an edge would move off the screen, it moves down and inward instead. It never comes back in on the other side. That’s how the program I used here works. I don’t remember how I handled edges in 1988.
 
 I tested that and found that, despite the images looking different, the overall packing density is very similar.
 
