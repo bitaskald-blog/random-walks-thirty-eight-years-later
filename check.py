@@ -46,10 +46,16 @@ for width, height, score, seed, single in (
         steps += 1
     output = subprocess.check_output(
         [program, str(width), str(height), repr(score), str(seed),
-         *(['single'] if single else [])], text=True).split()
-    if (float(output[0]), int(output[1])) != (snow.packing(), steps):
-        raise SystemExit(f'{width}x{height} score {score}: {output} != {snow.packing()} {steps}')
-    print(f'{width}x{height} score {score:.2f}{" single" * single}: same density and steps')
+         *(['single'] if single else []), 'gaps'], text=True).split()
+    gaps = [0] * (width - 1)
+    for bits in list(snow.frozen)[:height // 2]:
+        row = ''.join(str(bits >> x & 1) for x in range(width)).strip('0')
+        for gap in row.split('1'):
+            if gap:
+                gaps[len(gap) - 1] += 1
+    if (float(output[0]), *map(int, output[1:])) != (snow.packing(), steps, *gaps):
+        raise SystemExit(f'{width}x{height} score {score}: the versions differ')
+    print(f'{width}x{height} score {score:.2f}{" single" * single}: same density, steps and gaps')
 
 # The wandering points have no other version, so here is the plainest one possible.
 WAYS = [(dx, dy) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dx or dy]

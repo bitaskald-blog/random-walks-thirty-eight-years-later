@@ -95,6 +95,25 @@ To measure this, we fill until the first snowflake reaches the top and then take
 
 The average density was 25.9% at a score of 0 and 25.2% at a score of 1, a small steady decline.
 
+The images look different, so I also measured the spaces. In the lower 50% of the screen I counted the horizontal gaps: runs of empty pixels with snow on both sides.
+
+<figure>
+<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-gaps.svg" alt="Line chart of the share of gaps by length for scores 0, 0.25, 0.5, 0.75 and 1. Gaps 1 pixel long fall from 29.9 percent of all gaps at score 0 to 19.7 percent at score 1. The lines cross at 4 pixels, and longer gaps are more common at higher scores." /></p>
+<figcaption>How long the gaps are, for five scores. Each line combines 100 runs.</figcaption>
+</figure>
+
+<figure>
+<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-gaps-log.svg" alt="The same data on a log scale, for gaps up to 26 pixels. Past about 10 pixels each line is nearly straight, and it falls more slowly at higher scores." /></p>
+<figcaption>The same gaps on a log scale, which shows the long ones.</figcaption>
+</figure>
+
+<figure>
+<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-gaps-average.svg" alt="Line chart of the average gap length. It rises steadily from 2.88 pixels at score 0 to 3.95 pixels at score 1." /></p>
+<figcaption>The average gap. The band goes from the lowest of 100 runs to the highest. <a href="https://bitaskald.com/blog/assets/snow/snow-gaps.csv">Download the results</a>.</figcaption>
+</figure>
+
+The average gap was 2.88 pixels at a score of 0 and 3.95 pixels at a score of 1. Gaps of 10 or more pixels went from 1.2% of all the gaps to 5.9%.
+
 My 1988 program dropped one point at a time. The program I used here drops many at a time, and they ignore each other until they land. Here are both, with a 1/3, 1/3, 1/3 probability.
 
 <figure>
