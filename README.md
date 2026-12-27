@@ -132,6 +132,8 @@ My 1988 program dropped one point at a time. The program I used here drops many 
 
 Over 1,000 runs of each, the average density was 25.1% for one at a time and 25.4% for many at a time. [Download all 2,000 results](https://bitaskald.com/blog/assets/snow/snow-one-or-many.csv).
 
+So I’ve finally answered the 38 year old question I have: does the direction distribution matter? The answer is “a little bit.”
+
 The source code is in this repository. [REPRODUCING.md](REPRODUCING.md) explains how to run it.
 
 This essay is licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The code is licensed under the [Apache License 2.0](LICENSE).
