@@ -1,0 +1,56 @@
+# Reproducing the results
+
+This is the code behind [the essay](README.md).
+
+A snowflake starts at a random spot in the top row and falls one row at a time.
+It stops when it reaches the bottom or touches snow that has already stopped.
+The **score** is the probability that it moves down-left or down-right instead
+of straight down. Left and right are equally likely. The question is whether the
+score changes how tightly the snow packs.
+
+## Running it
+
+You need [uv](https://docs.astral.sh/uv/), which fetches the Python packages, and
+a C compiler for the measurements.
+
+Watch it fall in a terminal (space pauses, q quits):
+
+    uv run snow.py --drift 0.5
+
+Here `--drift` is the score. Remake the pictures:
+
+    for score in 1 0.75 0.5 0.25 0; do
+        uv run snow.py --png snow-$score.png --drift $score --fill 1 --seed 1989 \
+            --color black --background transparent
+    done
+    uv run snow.py --png snow-tree.png --fill 0.7 --seed 1989 \
+        --color black --background transparent
+
+Remake the measurements and the video (the video also needs ffmpeg):
+
+    python3 sweep.py snow-packing.csv
+    uv run video.py snow-growing.mp4
+
+## How it is measured
+
+- The screen is 720 by 348 dots, the size of a Hercules display.
+- Snow falls until some of it freezes in the top row. Then the run stops.
+- Density is the number of dots with snow in the bottom half of the screen,
+  divided by all the dots in the bottom half.
+- There are 21 scores, 0 to 1 in steps of 0.05, with 100 runs of each.
+- Many flakes fall at once, about one new flake per 100 columns per step.
+  They ignore each other until they land.
+- Touching at a corner counts as touching.
+- A flake at the left or right edge that moves sideways always moves inward.
+
+`sweep.c` does the measuring because it is much faster than `snow.py`. Check that
+the two agree exactly when given the same random numbers:
+
+    uv run check.py
+
+## Data
+
+[snow-packing.csv](https://bitaskald.com/blog/assets/snow/snow-packing.csv) has one row per run: the score, the run number (which is
+also the random seed), and the density from 0 to 1.
+
+`snow.py` also has a `--gravity` mode that the essay does not use.
