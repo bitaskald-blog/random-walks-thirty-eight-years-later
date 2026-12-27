@@ -20,6 +20,8 @@ To see how slow, I wrote it again. One point is fixed in the middle of the scree
 
 The first 100 dust motes took about 327,000 steps each on average. The last 100 took about 16,500 each.
 
+Only I never let it run long enough to find that out at the time. Half a billion of anything isn’t happening on that hardware, especially with a line of people competing for time on it for homework. Again – MS-DOS, floppies. You just can’t nohup something into the background and come back the next day.
+
 So I changed how my version worked. I’d pick a random point at the top of the screen, move it down one step randomly left, right or center until it’s at the bottom of the screen or adjacent to another point. Then leave it. The paper moved a point around randomly in two dimensions. Mine fell left-down, down or right-down.
 
 I now know mine is called [ballistic deposition](https://iopscience.iop.org/article/10.1088/0305-4470/18/2/005), a relative of [Diffusion Limited Aggregation](https://en.wikipedia.org/wiki/Diffusion-limited_aggregation). Only I didn’t know that when I wrote it in 1988 – my high school library carried *Scientific American*, not *Journal of Physics A: Mathematical and General*. I arrived at this independently.
