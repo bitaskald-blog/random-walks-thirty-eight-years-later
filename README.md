@@ -95,7 +95,9 @@ To measure this, we fill until the first snowflake reaches the top and then take
 
 The average density was 25.9% at a score of 0 and 25.2% at a score of 1, a small steady decline.
 
-The images look different, so I also measured the spaces. In the lower 50% of the screen I counted the horizontal gaps: runs of empty pixels with snow on both sides.
+But the images look different. I’m not satisfied saying something looks different, I want to know how to characterize if it’s different.
+
+So I measured the empty space. Go across each row of pixels in the lower 50% of the screen and you’ll find gaps: runs of empty pixels with snow on both sides. Some are 1 pixel long, some are 2, some are 10 or more. A histogram counts how many there are of each length. I made one for each score and compared them.
 
 <figure>
 <p><img src="https://bitaskald.com/blog/assets/snow/white/snow-gaps.svg" alt="Line chart of the share of gaps by length for scores 0, 0.25, 0.5, 0.75 and 1. Gaps 1 pixel long fall from 29.9 percent of all gaps at score 0 to 19.7 percent at score 1. The lines cross at 4 pixels, and longer gaps are more common at higher scores." /></p>
@@ -112,7 +114,9 @@ The images look different, so I also measured the spaces. In the lower 50% of th
 <figcaption>The average gap. The band goes from the lowest of 100 runs to the highest. <a href="https://bitaskald.com/blog/assets/snow/snow-gaps.csv">Download the results</a>.</figcaption>
 </figure>
 
-The average gap was 2.88 pixels at a score of 0 and 3.95 pixels at a score of 1. Gaps of 10 or more pixels went from 1.2% of all the gaps to 5.9%.
+The histograms are different. At a score of 0, 29.9% of the gaps are just 1 pixel long. At a score of 1, only 19.7% are. The long gaps go the other way: gaps of 10 or more pixels go from 1.2% of all the gaps to 5.9%.
+
+The average gap grows steadily with the score, from 2.88 pixels to 3.95. That’s 37% longer, while the density only dropped by about 2%. There’s almost the same amount of snow, but the more it moves left or right, the longer the gaps in it are.
 
 My 1988 program dropped one point at a time. The program I used here drops many at a time, and they ignore each other until they land. Here are both, with a 1/3, 1/3, 1/3 probability.
 
