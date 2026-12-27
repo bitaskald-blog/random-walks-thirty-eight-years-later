@@ -66,3 +66,5 @@ To measure this, we fill until the first snowflake reaches the top and then take
 The average density was 25.9% at a score of 0 and 25.2% at a score of 1.
 
 The source code is in this repository. [REPRODUCING.md](REPRODUCING.md) explains how to run it.
+
+This essay is licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The code is licensed under the [Apache License 2.0](LICENSE).

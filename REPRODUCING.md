@@ -58,3 +58,5 @@ also the random seed), and the density from 0 to 1.
 ## License
 
 Copyright 2026 Bitaskáld. The code is licensed under the [Apache License 2.0](LICENSE).
+The essay in [README.md](README.md), with its pictures and video, is licensed under
+[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
