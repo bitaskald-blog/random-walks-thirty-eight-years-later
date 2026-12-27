@@ -54,3 +54,7 @@ the two agree exactly when given the same random numbers:
 also the random seed), and the density from 0 to 1.
 
 `snow.py` also has a `--gravity` mode that the essay does not use.
+
+## License
+
+Copyright 2026 Bitaskáld. The code is licensed under the [Apache License 2.0](LICENSE).
