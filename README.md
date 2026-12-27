@@ -2,7 +2,7 @@
 
 *Bitaskáld, 2026-12-26. Originally published at [bitaskald.com](https://bitaskald.com/blog/posts/random-walks-thirty-eight-years-later/).*
 
-It was in 1988, when I was 15, as I sat with my mother’s new Packard Bell XT clone in front of me and photocopies from the December 1988 issue of *Scientific American*. I still remember clearly [“Random walks that lead to fractal crowds.”](https://www.scientificamerican.com/article/computer-recreations-1988-12/) I loaded Turbo Pascal 4.0 from a floppy disk and smiled with glee, for I had a high resolution Hercules display, not text-only MDA and not the lower resolution CGA. Colors were nice, for games, but giving that up meant my resolution doubled from 640×200 monochrome pixels on a blurry color monitor to 720×348 monochrome on a crisp, sharp amber display. I wasn’t giving that up for colored text and cyan and magenta graphics.
+It was December 1988. I was 15, sitting in front of my mother’s new Packard Bell XT clone with photocopies from that month’s issue of *Scientific American*. I still remember clearly [“Random walks that lead to fractal crowds.”](https://www.scientificamerican.com/article/computer-recreations-1988-12/) I loaded Turbo Pascal 4.0 from a floppy disk and smiled with glee, for I had a high-resolution Hercules display, not text-only MDA and not the lower-resolution CGA. Colors were nice, for games, but giving that up meant my pixel count nearly doubled from 640×200 monochrome pixels on a blurry color monitor to 720×348 monochrome on a crisp, sharp amber display. I wasn’t giving that up for colored text and cyan and magenta graphics.
 
 The idea in the paper was simple: put a single point in the middle of the screen. Place another down, move it around in random directions until it bumps a fixed point and sticks, and repeat the process. I considered this, implemented a draft and found it frightfully slow. The chance of your randomly wandering point contacting the small number of fixed points you had in the beginning was low, low enough that generating an image would have taken hours.
 
@@ -10,7 +10,7 @@ To see how slow, I wrote it again. One point is fixed in the middle of the scree
 
 <figure>
 <p><img src="https://bitaskald.com/blog/assets/snow/white/snow-wander.png" alt="Thin, crooked branches spread out in every direction from a point in the middle of the screen, with wide empty spaces between them." /></p>
-<figcaption>The first 10,000 dust motes on a 720×348 screen. Probabilities: 1/8 for each of the 8 directions. <a href="https://bitaskald.com/blog/assets/snow/snow-wander.mp4">Watch it grow</a> (20 seconds, 0.2 MB). Each frame adds 10 dust motes.</figcaption>
+<figcaption><a href="https://en.wikipedia.org/wiki/Diffusion-limited_aggregation">Diffusion-limited aggregation</a>: the first 10,000 dust motes on a 720×348 screen. Probabilities: 1/8 for each of the 8 directions. <a href="https://bitaskald.com/blog/assets/snow/snow-wander.mp4">Watch it grow</a> (20 seconds, 0.2 MB). Each frame adds 10 dust motes.</figcaption>
 </figure>
 
 <figure>
@@ -20,17 +20,17 @@ To see how slow, I wrote it again. One point is fixed in the middle of the scree
 
 The first 100 dust motes took about 327,000 steps each on average. The last 100 took about 16,500 each.
 
-Only I never let it run long enough to find that out at the time. I now know my intuition was right: the first 10,000 dust motes require about 628 million steps. 628 million operations, including calls to random, are not happening on an XT, not when other people need to use the machine at some point for homework. Including me – in MS-DOS you can’t run more than one task, so I couldn’t use my word processor while this ran. You just can’t leave something running in the background and come back the next day.
+Only I never let it run long enough to find that out at the time. I now know my intuition was right: the first 10,000 dust motes require about 628 million steps. 628 million steps, each requiring a call to random, some arithmetic and several memory accesses, are not happening on an XT, not when other people need to use the machine at some point for homework. Including me. In MS-DOS you can’t run more than one task, so I couldn’t use my word processor while this ran. You just can’t leave something running in the background and come back the next day.
 
 So I changed how my version worked. I’d pick a random point at the top of the screen, move it down one step randomly left, right or center until it’s at the bottom of the screen or adjacent to another point. Then leave it. The paper moved a point around randomly in two dimensions. Mine fell left-down, down or right-down.
 
-I now know mine is called [ballistic deposition](https://iopscience.iop.org/article/10.1088/0305-4470/18/2/005), a relative of [Diffusion Limited Aggregation](https://en.wikipedia.org/wiki/Diffusion-limited_aggregation). Only I didn’t know that when I wrote it in 1988 – my high school library carried *Scientific American*, not *Journal of Physics A: Mathematical and General*. I arrived at this independently.
+I now know I’d independently arrived at [ballistic deposition](https://iopscience.iop.org/article/10.1088/0305-4470/18/2/005) and a family of variations on it. Only I didn’t know that when I wrote it in 1988 — my high school library carried *Scientific American*, not *Journal of Physics A: Mathematical and General*.
 
 I remember specifically how I designed my implementation. A Hercules display is 720 bit-sized pixels wide, so your memory location to bit twiddle is some function
 
     memory := x div 8 + y * 90;
 
-and I’m excluding the 4-way interleaving the Hercules display had. A multiply, read, test, set and write for every movement. Multiplication on this processor, an NEC V20, was about 4.3 times faster than the Intel 8088 it replaced, but still took dozens of cycles: [29 to 30](https://www.ceibo.com/eng/datasheets/NEC-V20-V30-Users-Manual.pdf#page=96), instead of the Intel’s [118 to 133](https://ardent-tool.com/CPU/docs/Intel/808x/manuals/210201-001.pdf#page=80).
+and I’m excluding the four-way interleaving the Hercules display had. A multiply, read, test, set and write for every movement. Multiplication on this processor, an NEC V20, was about 4.3 times faster than the Intel 8088 it replaced, but still took dozens of cycles: [29 to 30](https://www.ceibo.com/eng/datasheets/NEC-V20-V30-Users-Manual.pdf#page=96), instead of the Intel’s [118 to 133](https://ardent-tool.com/CPU/docs/Intel/808x/manuals/210201-001.pdf#page=80).
 
 But if you are curious, the actual code looked like this:
 
@@ -42,22 +42,22 @@ but a good programmer of the day would have written it as
     memory := (x shr 3) + (y shr 2) * 90 + ((y and 3) shl 13);
     mask := $80 shr (x and 7);
 
-Then there’s the ×90 – sometimes you can expand constant multiples to shifts and adds, but there’s 4 shifts and 3 adds, and those operations aren’t so speedy as to beat a multiply. You could look it up instead, in a table with 348 entries, one for each row, but if the lookup is too expensive there’s another inexpensive solution for this hardware – my points were descending vertically on the framebuffer, so I could keep 4 different offsets, one for each of the 4 interleaved banks, and take turns using them. Each new downward step only requires adding 90 bytes to one of them, much more efficient than multiplying by 90 each time. I gave up on both because I’d still be doing constant reads against video RAM, with, as I recall, 2 to 6 wait states (cycles the processor spends waiting) and IOCHRDY negotiation (the card telling the processor when it’s ready), instead of 0 wait state main RAM. I can’t find references backing that today. Burning 256 KB of RAM meant I didn’t have to bit twiddle to find which pixel was set. I could use the entire byte in a branch. Besides, my earlier experiences programming a TI-99/4A made me allergic to storing program state in slow video RAM, but we’ll talk about that in my next blog post.
+Then there’s the ×90 — sometimes you can expand constant multiples into shifts and adds, but on this particular processor it wasn’t obvious that doing so would be any faster than multiplying. You could look it up instead, in a table with 348 entries, one for each row, but if the lookup is too expensive, there’s another inexpensive solution for this hardware — my points were descending vertically on the framebuffer, so I could keep four different offsets, one for each of the four interleaved banks, and take turns using them. Each new downward step only requires adding 90 bytes to one of them, much more efficient than multiplying by 90 each time. I gave up on both because I’d still be doing constant reads against video RAM, with, as I recall, 2 to 6 wait states (cycles the processor spends waiting) and IOCHRDY negotiation (the card telling the processor when it’s ready), instead of zero-wait-state main RAM. I can’t find references backing that today. Burning 256 KB of RAM meant I didn’t have to bit twiddle to find which pixel was set. I could use the entire byte in a branch. Besides, my earlier experiences programming a TI-99/4A made me allergic to storing program state in slow video RAM, but we’ll talk about that in my next blog post.
 
-I remember distinctly my optimization: I assigned to each pixel a single byte. A 720×348 display has 250,560 pixels. I had 640 KB. Four 64 KB segments. Simple. Minimal math: walk, reading each collection of bytes around your current position until you were adjacent to a non-zero byte, and write. Each time I wrote, I updated a pixel on the screen. It wasn’t as fast as I hoped for but the pixels appeared quickly enough - I just don’t recall the run time and lack this hardware to test its speed. In exchange for 40% of my computer’s RAM during runtime, I got substantially faster runtimes. Hey, it’s MS-DOS – not like there’s anything else running concurrently that’s using the RAM. Anyhow, it looked a lot like this:
+I remember distinctly my optimization: I assigned to each pixel a single byte. A 720×348 display has 250,560 pixels. I had 640 KB. Four 64 KB segments would hold the entire display at one byte per pixel. Simple. Minimal math: walk, reading each collection of bytes around your current position until you were adjacent to a non-zero byte, and write. Each time I wrote, I updated a pixel on the screen. It wasn’t as fast as I hoped for, but the pixels appeared quickly enough — I just don’t recall the run time and lack this hardware to test its speed. In exchange for 40% of my computer’s RAM during runtime, I got substantially faster runtimes. Hey, it’s MS-DOS — not like there’s anything else running concurrently that’s using the RAM. Anyhow, it looked a lot like this:
 
 <figure>
 <p><img src="https://bitaskald.com/blog/assets/snow/white/snow-tree.png" alt="Black dots on a plain background form a forest of thin, branching trees that rise from the bottom edge. The tallest branch reaches 70 percent of the way up the picture." /></p>
 <figcaption>A 720×348 screen, filled 70% of the way up. Probabilities: down-left 1/3, straight down 1/3, down-right 1/3. <a href="https://bitaskald.com/blog/assets/snow/snow-growing.mp4">Watch this snowfall grow to the top of the screen</a> (19 seconds, 0.9 MB). Each frame adds 50 snowflakes.</figcaption>
 </figure>
 
-I tried a few variations. Each pixel has 8 directions it can go, so I tried different probabilities for different directions. The trees looked visibly different. I remember distinctly wanting to test, but running out of time. I had things to do, and in 1988 tasking your computer with work meant you didn’t get to use it at the same time. It’s still an MS-DOS machine. Still single tasking. Maybe I could have written a memory-efficient TSR, a program that stays in memory and works in the background, but I didn’t. I pushed it aside to be unanswered until I turned 53.
+I tried a few variations. Each pixel has eight directions it can go, so I tried different probabilities for different directions. The trees looked visibly different. I remember distinctly wanting to test, but running out of time. I had things to do, and in 1988 tasking your computer with work meant you didn’t get to use it at the same time. It’s still an MS-DOS machine. Still single tasking. Maybe I could have written a memory-efficient TSR, a program that stays in memory and works in the background, but I didn’t. I pushed it aside to be unanswered until I turned 53.
 
 I revisited it once in my late 30s, writing an emulation in Python that used spheres and random angles, with a continuous distribution of some sort on the forward propagation angle. I froze each sphere when it came within range of another and showed it to a close friend. I remember calling it sewage, and she thought it was distressing that I’d disparage computer art.
 
-So it’s December of 2026 and I remember my December 1988 question that I left unsolved for 38 years. What effect does the random distribution between its three forward angles have on packing density?
+So it’s December of 2026 and I remember my December 1988 question that I left unsolved for 38 years. What effect does the random distribution between the three forward angles have on packing density?
 
-In these diagrams and plots the score is the probability that we’ll move down to the left or down to the right instead of just down. 1 means we always move left or right, and 0 means we always move down.
+In these diagrams and plots the score is the probability that we’ll move down to the left or down to the right instead of just down. A score of 1 means we always move down-left or down-right, with equal probability. A score of 0 means we always move straight down. At 0, we have classical ballistic deposition.
 
 I tested that and found that, despite the images looking different, the overall packing density is very similar.
 
@@ -95,7 +95,7 @@ To measure this, we fill until the first snowflake reaches the top and then take
 
 The average density was 25.9% at a score of 0 and 25.2% at a score of 1, a small steady decline.
 
-But the images look different. I’m not satisfied saying something looks different, I want to know how to characterize if it’s different.
+But the images look different. I’m not satisfied saying something looks different; I want to know how to characterize if it’s different.
 
 So I measured the empty space. Go across each row of pixels in the lower 50% of the screen and you’ll find gaps: runs of empty pixels with snow on both sides. Some are 1 pixel long, some are 2, some are 10 or more. A histogram counts how many there are of each length. I made one for each score and compared them.
 
@@ -116,7 +116,7 @@ So I measured the empty space. Go across each row of pixels in the lower 50% of 
 
 The histograms are different. At a score of 0, 29.9% of the gaps are just 1 pixel long. At a score of 1, only 19.7% are. The long gaps go the other way: gaps of 10 or more pixels go from 1.2% of all the gaps to 5.9%.
 
-The average gap grows steadily with the score, from 2.88 pixels to 3.95. That’s 37% longer, while the density only dropped by about 2%. There’s almost the same amount of snow, but the more it moves left or right, the longer the gaps in it are.
+The average gap grows steadily with the score, from 2.88 pixels to 3.95. That’s 37% longer, while the density only dropped by about 2.3%. There’s almost the same amount of snow, but the more it moves left or right, the longer the gaps in it are.
 
 My 1988 program dropped one point at a time. The program I used here drops many at a time, and they ignore each other until they land. Here are both, with a 1/3, 1/3, 1/3 probability.
 
@@ -132,7 +132,11 @@ My 1988 program dropped one point at a time. The program I used here drops many 
 
 Over 1,000 runs of each, the average density was 25.1% for one at a time and 25.4% for many at a time. [Download all 2,000 results](https://bitaskald.com/blog/assets/snow/snow-one-or-many.csv).
 
-So I’ve finally answered the 38 year old question I have: does the direction distribution matter? The answer is “a little bit.”
+So I’ve finally answered my 38-year-old question. Does the direction distribution matter?
+
+If you’re measuring how much snow there is, a little bit.
+
+If you’re measuring the spaces between the snowflakes, quite a lot.
 
 The source code is in this repository. [REPRODUCING.md](REPRODUCING.md) explains how to run it.
 
