@@ -5,17 +5,18 @@ import csv
 import os
 import statistics
 import subprocess
-import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
 
-def build(directory):
-    program = Path(directory) / 'sweep'
-    subprocess.run([os.getenv('CC', 'cc'), '-O2', '-o', program, HERE / 'sweep.c'], check=True)
-    return program
+def build(name):
+    """Compile the Rust programs and return the path of one of them."""
+    target = HERE / 'target'
+    subprocess.run(['cargo', 'build', '--release', '--quiet', '--target-dir', target,
+                    '--manifest-path', HERE / 'Cargo.toml'], check=True)
+    return target / 'release' / name
 
 
 def main():
@@ -36,19 +37,18 @@ def main():
     else:
         name, cases = 'score', {i / 20: (i / 20, []) for i in range(21)}
     jobs = [(case, run) for case in cases for run in range(1, args.runs + 1)]
-    with tempfile.TemporaryDirectory() as directory:
-        program = build(directory)
+    program = build('sweep')
 
-        def measure(job):
-            case, run = job
-            score, extra = cases[case]
-            output = subprocess.check_output(
-                [program, str(args.width), str(args.height), repr(score), str(run), *extra],
-                text=True)
-            return case, run, float(output.split()[0])
+    def measure(job):
+        case, run = job
+        score, extra = cases[case]
+        output = subprocess.check_output(
+            [program, str(args.width), str(args.height), repr(score), str(run), *extra],
+            text=True)
+        return case, run, float(output.split()[0])
 
-        with ThreadPoolExecutor(os.cpu_count()) as pool:
-            rows = list(pool.map(measure, jobs))
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        rows = list(pool.map(measure, jobs))
 
     with open(args.output, 'w', newline='') as file:
         writer = csv.writer(file, lineterminator='\n')

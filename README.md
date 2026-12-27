@@ -2,40 +2,54 @@
 
 *Bitaskáld, 2026-12-26. Originally published at [bitaskald.com](https://bitaskald.com/blog/posts/random-walks-thirty-eight-years-later/).*
 
-It was in 1989, when I was 16, as I sat with my mother’s new Packard Bell XT clone in front of me and photocopies from the December 1988 issue of *Scientific American*. I still remember clearly [“Random walks that lead to fractal crowds.”](https://www.scientificamerican.com/article/computer-recreations-1988-12/) I loaded Turbo Pascal 4.0 from a floppy disk and smiled with glee, for I had a high resolution Hercules display, not text-only MDA and not the lower resolution CGA. Colors were nice, for games, but giving that up meant my resolution doubled from 640×200 monochrome pixels on a blurry color monitor to 720×348 monochrome on a crisp, sharp amber display. I wasn’t giving that up for colored text and cyan and magenta graphics.
+It was in 1988, when I was 16, as I sat with my mother’s new Packard Bell XT clone in front of me and photocopies from the December 1988 issue of *Scientific American*. I still remember clearly [“Random walks that lead to fractal crowds.”](https://www.scientificamerican.com/article/computer-recreations-1988-12/) I loaded Turbo Pascal 4.0 from a floppy disk and smiled with glee, for I had a high resolution Hercules display, not text-only MDA and not the lower resolution CGA. Colors were nice, for games, but giving that up meant my resolution doubled from 640×200 monochrome pixels on a blurry color monitor to 720×348 monochrome on a crisp, sharp amber display. I wasn’t giving that up for colored text and cyan and magenta graphics.
 
 The idea in the paper was simple: put a single point in the middle of the screen. Place another down, move it around in random directions until it bumps a fixed point and sticks, and repeat the process. I considered this, implemented a draft and found it frightfully slow. The chance of your randomly wandering point contacting the small number of fixed points you had in the beginning was low, low enough that generating an image took hours.
 
-So I changed how my version worked. I’d pick a random point at the top of the screen, move it down one step randomly left, right or center until it’s at the bottom of the screen or adjacent to another point. Then leave it.
+To see how slow, I wrote it again. One point is fixed in the middle of the screen. Each dust mote starts at a random place and moves in one of 8 directions, picked at random each step, until it touches. I counted the steps for each of the first 10,000 dust motes.
 
-I now know mine is called [ballistic deposition](https://iopscience.iop.org/article/10.1088/0305-4470/18/2/005), a relative of [Diffusion Limited Aggregation](https://en.wikipedia.org/wiki/Diffusion-limited_aggregation). Only I didn’t know that when I wrote it in 1989 – my high school library carried *Scientific American*, not *Journal of Physics A: Mathematical and General*. I arrived at this independently.
+<figure>
+<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-wander.png" alt="Thin, crooked branches spread out in every direction from a point in the middle of the screen, with wide empty spaces between them." /></p>
+<figcaption>The first 10,000 dust motes on a 720×348 screen. Probabilities: 1/8 for each of the 8 directions.</figcaption>
+</figure>
+
+<figure>
+<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-wander-steps.svg" alt="Scatter plot of the steps each dust mote took, on a log scale, for dust motes 1 to 10,000. Single dust motes range from 0 to about 2 million steps. The average falls from about 327,000 steps for the first 100 dust motes to about 16,500 for the last 100." /></p>
+<figcaption>Steps for each dust mote. The gray dots are the run in the picture. The line is the average of 500 runs, in groups of 100 dust motes. <a href="https://bitaskald.com/blog/assets/snow/snow-wander-steps.csv">Download the results</a>.</figcaption>
+</figure>
+
+The first 100 dust motes took about 327,000 steps each on average. The last 100 took about 16,500 each.
+
+So I changed how my version worked. I’d pick a random point at the top of the screen, move it down one step randomly left, right or center until it’s at the bottom of the screen or adjacent to another point. Then leave it. The paper moved a point around randomly in two dimensions. Mine only fell down.
+
+I now know mine is called [ballistic deposition](https://iopscience.iop.org/article/10.1088/0305-4470/18/2/005), a relative of [Diffusion Limited Aggregation](https://en.wikipedia.org/wiki/Diffusion-limited_aggregation). Only I didn’t know that when I wrote it in 1988 – my high school library carried *Scientific American*, not *Journal of Physics A: Mathematical and General*. I arrived at this independently.
 
 I remember specifically how I designed my implementation. A Hercules display is 720 bit-sized pixels wide, so your memory location to bit twiddle is some function
 
-    memory = x / 8 + y * 90
+    memory := x div 8 + y * 90;
 
 and I’m excluding the 4-way interleaving the Hercules display had. A multiply, read, test, set and write for every movement. Multiplication on this processor, an NEC V20, was about 4.3 times faster than the Intel 8088 it replaced, but still took dozens of cycles: [29 to 30](https://www.ceibo.com/eng/datasheets/NEC-V20-V30-Users-Manual.pdf#page=96), instead of the Intel’s [118 to 133](https://ardent-tool.com/CPU/docs/Intel/808x/manuals/210201-001.pdf#page=80).
 
 But if you are curious, the actual code looked like this:
 
-    memory = (x / 8) + (y / 4) * 90 + (y % 4) * 8192;
-    mask = 0x80 >> (x % 8);
+    memory := (x div 8) + (y div 4) * 90 + (y mod 4) * 8192;
+    mask := $80 shr (x mod 8);
 
 but a good programmer of the day would have written it as
 
-    memory = (x >> 3) + (y >> 2) * 90 + ((y & 3) << 13);
-    mask = 0x80 >> (x & 7);
+    memory := (x shr 3) + (y shr 2) * 90 + ((y and 3) shl 13);
+    mask := $80 shr (x and 7);
 
-Still no escaping the ×90 – sometimes you can expand constant multiples to shifts and adds, but there’s 4 shifts and 3 adds, and those operations aren’t so speedy as to beat a multiply.
+Then there’s the ×90 – sometimes you can expand constant multiples to shifts and adds, but there’s 4 shifts and 3 adds, and those operations aren’t so speedy as to beat a multiply. You could look it up instead, in a table with 348 entries, one for each row. I gave up on that because I’d still be doing constant reads against video RAM, with 2 to 6 wait states (cycles the processor spends waiting) and IOCHRDY negotiation (the card telling the processor when it’s ready), instead of 0 wait state main RAM. Burning 256 KB of RAM meant I didn’t have to bit twiddle to find which pixel was set. I could use the entire byte in a branch.
 
-I remember distinctly my optimization: I assigned to each pixel a single byte. A 720×348 display has 250,560 pixels. I had 640 KB. Four 64 KB segments. Simple. Minimal math: walk, reading each collection of bytes around your current position until you were adjacent to a non-zero byte, and write. Each time I wrote, I updated a pixel on the screen. It wasn’t the fastest and still took a few moments, but over a minute’s time or so (maybe, I don’t recall and lack this hardware to test its speed) the underlying pattern would appear. In exchange for about 40% of my computer’s RAM during runtime, I got sub-minute runtimes. Hey, it’s MS-DOS – not like there’s anything else running concurrently that’s using the RAM. Anyhow, it looked a lot like this:
+I remember distinctly my optimization: I assigned to each pixel a single byte. A 720×348 display has 250,560 pixels. I had 640 KB. Four 64 KB segments. Simple. Minimal math: walk, reading each collection of bytes around your current position until you were adjacent to a non-zero byte, and write. Each time I wrote, I updated a pixel on the screen. It wasn’t the fastest and still took a few moments, but over a minute’s time or so (maybe, I don’t recall and lack this hardware to test its speed) the underlying pattern would appear. In exchange for 40% of my computer’s RAM during runtime, I got sub-minute runtimes. Hey, it’s MS-DOS – not like there’s anything else running concurrently that’s using the RAM. Anyhow, it looked a lot like this:
 
 <figure>
 <p><img src="https://bitaskald.com/blog/assets/snow/white/snow-tree.png" alt="Black dots on a plain background form a forest of thin, branching trees that rise from the bottom edge. The tallest branch reaches 70 percent of the way up the picture." /></p>
 <figcaption>A 720×348 screen, filled 70% of the way up. Probabilities: down-left 1/3, straight down 1/3, down-right 1/3. <a href="https://bitaskald.com/blog/assets/snow/snow-growing.mp4">Watch this snowfall grow to the top of the screen</a> (19 seconds, 0.9 MB). Each frame adds 50 snowflakes.</figcaption>
 </figure>
 
-I tried a few variations. Each pixel has 8 directions it can go, so I tried different probabilities for different directions. The trees looked visibly different. I remember distinctly wanting to test, but running out of time. I had things to do, and in 1989 tasking your computer with work meant you didn’t get to use it at the same time. MS-DOS. Single tasking. Maybe I could have written a memory-efficient TSR, a program that stays in memory and works in the background, but I didn’t. I pushed it aside to be unanswered until I turned 53.
+I tried a few variations. Each pixel has 8 directions it can go, so I tried different probabilities for different directions. The trees looked visibly different. I remember distinctly wanting to test, but running out of time. I had things to do, and in 1988 tasking your computer with work meant you didn’t get to use it at the same time. MS-DOS. Single tasking. Maybe I could have written a memory-efficient TSR, a program that stays in memory and works in the background, but I didn’t. I pushed it aside to be unanswered until I turned 53.
 
 I revisited it once in my late 30s, writing an emulation in Python that used spheres and random angles, with a continuous distribution of some sort on the forward propagation angle. I froze each sphere when it came within range of another and showed it to a close friend. I remember calling it sewage, and she thought it was distressing that I’d disparage computer art.
 
@@ -79,7 +93,7 @@ To measure this, we fill until the first snowflake reaches the top and then take
 
 The average density was 25.9% at a score of 0 and 25.2% at a score of 1, a small steady decline.
 
-My 1989 program dropped one point at a time. The program I used here drops many at a time, and they ignore each other until they land. Here are both, with a 1/3, 1/3, 1/3 probability.
+My 1988 program dropped one point at a time. The program I used here drops many at a time, and they ignore each other until they land. Here are both, with a 1/3, 1/3, 1/3 probability.
 
 <figure>
 <p><img src="https://bitaskald.com/blog/assets/snow/white/snow-one.png" alt="A full screen of branching trees, grown one snowflake at a time." /></p>

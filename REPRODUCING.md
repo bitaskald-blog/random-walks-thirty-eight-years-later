@@ -11,7 +11,7 @@ score changes how tightly the snow packs.
 ## Running it
 
 You need [uv](https://docs.astral.sh/uv/), which fetches the Python packages, and
-a C compiler for the measurements.
+[Rust](https://rustup.rs/) for the measurements.
 
 Watch it fall in a terminal (space pauses, q quits):
 
@@ -37,6 +37,7 @@ Remake the measurements and the video (the video also needs ffmpeg):
 
     python3 sweep.py snow-packing.csv
     python3 sweep.py --compare --runs 1000 snow-one-or-many.csv
+    uv run wander.py snow-wander-steps.csv --png snow-wander.png
     uv run video.py snow-growing.mp4
 
 ## How it is measured
@@ -51,8 +52,8 @@ Remake the measurements and the video (the video also needs ffmpeg):
 - Touching at a corner counts as touching.
 - A flake at the left or right edge that moves sideways always moves inward.
 
-`sweep.c` does the measuring because it is much faster than `snow.py`. Check that
-the two agree exactly when given the same random numbers:
+The Rust programs in `src/bin` do the measuring because they are much faster than
+Python. Check that both agree exactly when given the same random numbers:
 
     uv run check.py
 
@@ -63,6 +64,18 @@ also the random seed), and the density from 0 to 1.
 
 [snow-one-or-many.csv](https://bitaskald.com/blog/assets/snow/snow-one-or-many.csv) compares one flake
 at a time (`single`) with many at once (`many`), 1,000 runs of each.
+
+[snow-wander-steps.csv](https://bitaskald.com/blog/assets/snow/snow-wander-steps.csv) has one row per dust mote, in the order
+they were placed: the average steps over 500 runs, the steps that 10% and 90% of the
+runs stayed within, and the steps in the run that is drawn.
+
+## The wandering points
+
+`src/bin/wander.rs` follows the idea in the 1988 article. One point is fixed in the
+middle of the screen. Each new point starts at a random empty dot and moves in one of
+the 8 directions, each equally likely, until it touches a fixed point. A move that would
+leave the screen counts as a step but does nothing. A point that starts next to a fixed
+point takes 0 steps.
 
 `snow.py` also has a `--gravity` mode that the essay does not use.
 
