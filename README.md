@@ -99,7 +99,7 @@ To measure the packing density, we fill until the first snowflake reaches the to
 <figcaption>Each dot is the average of 100 runs. The thin lines go from the lowest run to the highest. <a href="https://bitaskald.com/blog/assets/snow/snow-packing.csv">Download all 2,100 results</a>.</figcaption>
 </figure>
 
-The average density was 25.85% at a score of 0 and 25.25% at a score of 1, a small steady decline.
+The average density was 25.85% at a score of 0 and 25.25% at a score of 1, a small decline.
 
 ## Measuring the Empty Space
 
