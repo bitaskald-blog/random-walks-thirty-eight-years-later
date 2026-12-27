@@ -54,6 +54,7 @@ Remake the measurements and the videos (the videos also need ffmpeg):
   They ignore each other until they land. With `--single`, only one falls at a time.
 - Touching at a corner counts as touching.
 - A flake at the left or right edge that moves sideways always moves inward.
+  Nothing wraps around from one edge to the other.
 
 The Rust programs in `src/bin` do the measuring because they are much faster than
 Python. Check that both agree exactly when given the same random numbers:
@@ -66,7 +67,7 @@ Python. Check that both agree exactly when given the same random numbers:
 also the random seed), and the density from 0 to 1.
 
 [snow-one-or-many.csv](https://bitaskald.com/blog/assets/snow/snow-one-or-many.csv) compares one flake
-at a time (`single`) with many at once (`many`), 1,000 runs of each.
+at a time (`single`) with many at once (`many`), 1,000 runs of each, at a score of 2/3 only.
 
 [snow-gaps.csv](https://bitaskald.com/blog/assets/snow/snow-gaps.csv) has one row per run: the score, the run number,
 and how many horizontal gaps in the bottom half were 1 dot wide, 2 dots wide and so on.

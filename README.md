@@ -6,7 +6,7 @@ It was December 1988. I was 15, sitting in front of my mother’s new Packard Be
 
 The idea in the paper was simple: put a single point in the middle of the screen. Place another down, move it around in random directions until it bumps a fixed point and sticks, and repeat the process. I considered this, implemented a draft and found it frightfully slow. The chance of your randomly wandering point contacting the small number of fixed points you had in the beginning was low, low enough that generating an image would have taken hours.
 
-To see how slow, I wrote it again. One point is fixed in the middle of the screen. Each dust mote starts at a random place and moves in one of 8 directions, picked at random each step, until it touches. I counted the steps for each of the first 10,000 dust motes.
+To see how slow, I wrote it again. One point is fixed in the middle of the screen. Each dust mote starts at a random place and moves in one of 8 directions, picked at random each step, until it touches. If a move would take it off any of the four edges of the screen, it stays where it is and picks again, and that still counts as a step. I counted the steps for each of the first 10,000 dust motes.
 
 <figure>
 <p><img src="https://bitaskald.com/blog/assets/snow/white/snow-wander.png" alt="Thin, crooked branches spread out in every direction from a point in the middle of the screen, with wide empty spaces between them." /></p>
@@ -30,7 +30,7 @@ I remember specifically how I designed my implementation. A Hercules display is 
 
     memory := x div 8 + y * 90;
 
-and I’m excluding the four-way interleaving the Hercules display had. A multiply, read, test, set and write for every movement. Multiplication on this processor, an NEC V20, was about 4.3 times faster than the Intel 8088 it replaced, but still took dozens of cycles: [29 to 30](https://www.ceibo.com/eng/datasheets/NEC-V20-V30-Users-Manual.pdf#page=96), instead of the Intel’s [118 to 133](https://ardent-tool.com/CPU/docs/Intel/808x/manuals/210201-001.pdf#page=80).
+and I’m excluding the four-way interleaving the Hercules display had. A multiply to find the address, then reads and tests of the neighboring pixels, for every movement. The set and write happen only once, when the point lands. Unsigned 16-bit register multiplication on this processor, an NEC V20, was about 4.3 times faster than on the Intel 8088 it replaced, but still took dozens of cycles: [29 to 30](https://www.ceibo.com/eng/datasheets/NEC-V20-V30-Users-Manual.pdf#page=96), instead of the Intel’s [118 to 133](https://ardent-tool.com/CPU/docs/Intel/808x/manuals/210201-001.pdf#page=80).
 
 But if you are curious, the actual code looked like this:
 
@@ -58,6 +58,8 @@ I revisited it once in my late 30s, writing an emulation in Python that used sph
 So it’s December of 2026 and I remember my December 1988 question that I left unsolved for 38 years. What effect does the random distribution between the three forward angles have on packing density?
 
 In these diagrams and plots the score is the probability that we’ll move down to the left or down to the right instead of just down. A score of 1 means we always move down-left or down-right, with equal probability. A score of 0 means we always move straight down. At 0, we have ballistic deposition in its next-nearest-neighbor form, where touching at a corner counts.
+
+The left and right edges of the screen act like walls. If a snowflake at an edge would move off the screen, it moves down and inward instead. It never comes back in on the other side.
 
 I tested that and found that, despite the images looking different, the overall packing density is very similar.
 
@@ -89,18 +91,18 @@ I tested that and found that, despite the images looking different, the overall 
 To measure this, we fill until the first snowflake reaches the top and then take the density of the bottom 50%: the pixels with snow divided by all of the pixels there. We measured at 0.05 intervals from 1 to 0, with 100 runs at each.
 
 <figure>
-<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-packing.svg" alt="Line chart of packing density for scores from 0 to 1. The line is almost flat, going from 25.9 percent at score 0 to 25.2 percent at score 1." /></p>
+<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-packing.svg" alt="Line chart of packing density for scores from 0 to 1. The line is almost flat, going from 25.85 percent at score 0 to 25.25 percent at score 1." /></p>
 <figcaption>Each dot is the average of 100 runs. The thin lines go from the lowest run to the highest. <a href="https://bitaskald.com/blog/assets/snow/snow-packing.csv">Download all 2,100 results</a>.</figcaption>
 </figure>
 
-The average density was 25.9% at a score of 0 and 25.2% at a score of 1, a small steady decline.
+The average density was 25.85% at a score of 0 and 25.25% at a score of 1, a small steady decline.
 
 But the images look different. I’m not satisfied saying something looks different; I want to know how to characterize if it’s different.
 
-So I measured the empty space. Go across each row of pixels in the lower 50% of the screen and you’ll find gaps: runs of empty pixels with snow on both sides. Some are 1 pixel long, some are 2, some are 10 or more. A histogram counts how many there are of each length. I made one for each score and compared them.
+So I measured the empty space. Go across each row of pixels in the lower 50% of the screen and you’ll find gaps: runs of empty pixels with snow on both sides. Empty pixels between the snow and the left or right edge of the screen don’t count, and a gap never wraps around from one edge to the other. Some are 1 pixel long, some are 2, some are 10 or more. A histogram counts how many there are of each length. I made one for each score and compared them.
 
 <figure>
-<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-gaps.svg" alt="Line chart of the share of gaps by length for scores 0, 0.25, 0.5, 0.75 and 1. Gaps 1 pixel long fall from 29.9 percent of all gaps at score 0 to 19.7 percent at score 1. The lines cross at 4 pixels, and longer gaps are more common at higher scores." /></p>
+<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-gaps.svg" alt="Line chart of the share of gaps by length for scores 0, 0.25, 0.5, 0.75 and 1. Gaps 1 pixel long fall from 29.9 percent of all gaps at score 0 to 19.7 percent at score 1. The lines cross near 4 pixels, and longer gaps are more common at higher scores." /></p>
 <figcaption>How long the gaps are, for five scores. Each line combines 100 runs.</figcaption>
 </figure>
 
@@ -118,7 +120,7 @@ The histograms are different. At a score of 0, 29.9% of the gaps are just 1 pixe
 
 The average gap grows steadily with the score, from 2.88 pixels to 3.95. That’s 37% longer, while the density only dropped by about 2.3%. There’s almost the same amount of snow, but the more it moves left or right, the longer the gaps in it are.
 
-My 1988 program dropped one point at a time. The program I used here drops many at a time, and they ignore each other until they land. Here are both, with a 1/3, 1/3, 1/3 probability.
+My 1988 program dropped one point at a time. The program I used here drops many at a time, and they ignore each other until they land. Here are both, with a 1/3, 1/3, 1/3 probability. That’s a score of 2/3.
 
 <figure>
 <p><img src="https://bitaskald.com/blog/assets/snow/white/snow-one.png" alt="A full screen of branching trees, grown one snowflake at a time." /></p>
@@ -139,7 +141,7 @@ I compared the histograms of their gaps too, using the same 1,000 runs of each.
 <figcaption>How long the gaps are when the snowflakes fall one at a time and many at a time. <a href="https://bitaskald.com/blog/assets/snow/snow-one-or-many-gaps.csv">Download the results</a>.</figcaption>
 </figure>
 
-They’re almost the same. The average gap was 3.64 pixels for one at a time and 3.60 pixels for many at a time. That’s a difference of less than 1%, compared to 37% between a score of 0 and a score of 1.
+They’re almost the same. The average gap was 3.635 pixels for one at a time and 3.604 pixels for many at a time. That’s a difference of less than 1%, compared to 37% between a score of 0 and a score of 1. I only compared them at a score of 2/3. All of the measurements from 0 to 1 dropped many at a time, so this doesn’t show that the two agree at every score.
 
 So I’ve finally answered my 38-year-old question. Does the direction distribution matter?
 
