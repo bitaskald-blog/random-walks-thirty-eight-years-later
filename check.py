@@ -33,9 +33,12 @@ class SplitMix64:
 
 with tempfile.TemporaryDirectory() as directory:
     program = build(directory)
-    for width, height, score, seed in ((120, 80, 0.0, 1), (120, 80, 0.5, 2), (1, 20, 1.0, 3),
-                                       (161, 96, 0.35, 4), (160, 96, 1.0, 5)):
-        snow = Snow(width, height, 0.01, score, SplitMix64(seed), fill=1)
+    for width, height, score, seed, single in (
+            (120, 80, 0.0, 1, False), (120, 80, 0.5, 2, False), (1, 20, 1.0, 3, False),
+            (161, 96, 0.35, 4, False), (160, 96, 1.0, 5, False),
+            (120, 80, 2 / 3, 6, True), (61, 40, 1.0, 7, True)):
+        snow = Snow(width, height, 0.01, score, SplitMix64(seed), fill=1,
+                    single=single)
         steps = 0
         while True:
             snow.settle()
@@ -44,7 +47,8 @@ with tempfile.TemporaryDirectory() as directory:
             snow.fall()
             steps += 1
         output = subprocess.check_output(
-            [program, str(width), str(height), repr(score), str(seed)], text=True).split()
+            [program, str(width), str(height), repr(score), str(seed),
+             *(['single'] if single else [])], text=True).split()
         if (float(output[0]), int(output[1])) != (snow.packing(), steps):
             raise SystemExit(f'{width}x{height} score {score}: {output} != {snow.packing()} {steps}')
-        print(f'{width}x{height} score {score}: same density and steps')
+        print(f'{width}x{height} score {score:.2f}{" single" * single}: same density and steps')

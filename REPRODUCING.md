@@ -26,9 +26,17 @@ Here `--drift` is the score. Remake the pictures:
     uv run snow.py --png snow-tree.png --fill 0.7 --seed 1989 \
         --color black --background transparent
 
+The one-at-a-time and many-at-a-time pictures use the default score of 2/3:
+
+    uv run snow.py --png snow-one.png --single --fill 1 --seed 1989 \
+        --color black --background transparent
+    uv run snow.py --png snow-many.png --fill 1 --seed 1989 \
+        --color black --background transparent
+
 Remake the measurements and the video (the video also needs ffmpeg):
 
     python3 sweep.py snow-packing.csv
+    python3 sweep.py --compare --runs 1000 snow-one-or-many.csv
     uv run video.py snow-growing.mp4
 
 ## How it is measured
@@ -39,7 +47,7 @@ Remake the measurements and the video (the video also needs ffmpeg):
   divided by all the dots in the bottom half.
 - There are 21 scores, 0 to 1 in steps of 0.05, with 100 runs of each.
 - Many flakes fall at once, about one new flake per 100 columns per step.
-  They ignore each other until they land.
+  They ignore each other until they land. With `--single`, only one falls at a time.
 - Touching at a corner counts as touching.
 - A flake at the left or right edge that moves sideways always moves inward.
 
@@ -52,6 +60,9 @@ the two agree exactly when given the same random numbers:
 
 [snow-packing.csv](https://bitaskald.com/blog/assets/snow/snow-packing.csv) has one row per run: the score, the run number (which is
 also the random seed), and the density from 0 to 1.
+
+[snow-one-or-many.csv](https://bitaskald.com/blog/assets/snow/snow-one-or-many.csv) compares one flake
+at a time (`single`) with many at once (`many`), 1,000 runs of each.
 
 `snow.py` also has a `--gravity` mode that the essay does not use.
 

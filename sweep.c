@@ -1,6 +1,8 @@
 /* Grow one pile of snow to the top of the screen and print its density.
  *
- *     sweep WIDTH HEIGHT SCORE SEED
+ *     sweep WIDTH HEIGHT SCORE SEED [single]
+ *
+ * Many flakes fall at once unless "single" is given.
  *
  * Prints the fraction of dots in the bottom half that hold snow, then the
  * number of steps. The rules are those of snow.py; check.py compares the two.
@@ -8,6 +10,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* New snowflakes per column per step, the default --density of snow.py. */
 #define DENSITY 0.01
@@ -36,8 +39,9 @@ typedef struct { int x, y; } Flake;     /* y counts up from the ground */
 
 int main(int argc, char **argv)
 {
-    if (argc != 5) {
-        fprintf(stderr, "usage: %s WIDTH HEIGHT SCORE SEED\n", argv[0]);
+    const int single = argc == 6 && !strcmp(argv[5], "single");
+    if (argc != 5 && !single) {
+        fprintf(stderr, "usage: %s WIDTH HEIGHT SCORE SEED [single]\n", argv[0]);
         return 2;
     }
     const int width = atoi(argv[1]), height = atoi(argv[2]);
@@ -95,7 +99,8 @@ int main(int argc, char **argv)
             flakes[i].y--;
         }
 
-        for (int more = (int)(width * DENSITY + uniform()); more > 0; more--) {
+        int more = single ? count == 0 : (int)(width * DENSITY + uniform());
+        for (; more > 0; more--) {
             if (count == capacity) {
                 if (capacity > SIZE_MAX / 2 / sizeof *flakes)
                     need(NULL);

@@ -2,17 +2,17 @@
 
 *Bitaskáld, 2026-12-26. Originally published at [bitaskald.com](https://bitaskald.com/blog/posts/random-walks-thirty-eight-years-later/).*
 
-It was in 1989 as I sat with my mother’s new Packard Bell XT clone in front of me and photocopies from the December 1988 issue of *Scientific American*. I still remember clearly [“Random walks that lead to fractal crowds.”](https://www.scientificamerican.com/article/computer-recreations-1988-12/) I loaded Turbo Pascal 4.0 from a floppy disk and smiled with glee, for I had a high resolution Hercules display, not text-only MDA and not the lower resolution CGA. Colors were nice, for games, but giving that up meant my resolution doubled from 640×200 monochrome pixels on a blurry color monitor to 720×348 monochrome on a crisp, sharp amber display.
+It was in 1989, when I was 16, as I sat with my mother’s new Packard Bell XT clone in front of me and photocopies from the December 1988 issue of *Scientific American*. I still remember clearly [“Random walks that lead to fractal crowds.”](https://www.scientificamerican.com/article/computer-recreations-1988-12/) I loaded Turbo Pascal 4.0 from a floppy disk and smiled with glee, for I had a high resolution Hercules display, not text-only MDA and not the lower resolution CGA. Colors were nice, for games, but giving that up meant my resolution doubled from 640×200 monochrome pixels on a blurry color monitor to 720×348 monochrome on a crisp, sharp amber display.
 
 The idea in the paper was simple: take a point randomly at the top row, move it down one step randomly left, right or center until it’s at the bottom of the screen or adjacent to another point. Then leave it.
 
-This is called [Diffusion Limited Aggregation](https://en.wikipedia.org/wiki/Diffusion-limited_aggregation). I had forgotten that detail from 1988 and only learned it doing the research for this.
+Mine is called [ballistic deposition](https://arxiv.org/abs/math/0608540), a relative of [Diffusion Limited Aggregation](https://en.wikipedia.org/wiki/Diffusion-limited_aggregation). I had forgotten that detail from 1988 and only learned it doing the research for this.
 
 I remember specifically how I designed my implementation. A Hercules display is 720 bit-sized pixels wide, so your memory location to bit twiddle is some function
 
     memory = x / 8 + y * 90
 
-and I’m excluding the 4-way interleaving the Hercules display had. A multiply, read, test, set and write for every movement. Multiplication on this processor was 4 times faster than the Intel it replaced, but still took dozens of cycles.
+and I’m excluding the 4-way interleaving the Hercules display had. A multiply, read, test, set and write for every movement. Multiplication on this processor, an NEC V20, was 4 times faster than the Intel it replaced, but still took dozens of cycles.
 
 I remember distinctly my optimization: I assigned to each pixel a single byte. A 720×348 display has 250,560 pixels. I had 640 KB. Four 64 KB segments. Simple. Minimal math: walk, reading each collection of bytes around your current position until you were adjacent to a non-zero byte, and write. Each time I wrote, I updated a pixel on the screen. It wasn’t the fastest and still took a few moments, but over a minute’s time or so (maybe, I don’t recall and lack this hardware to test its speed) the underlying pattern would appear. It looked a lot like this:
 
@@ -21,7 +21,7 @@ I remember distinctly my optimization: I assigned to each pixel a single byte. A
 <figcaption>A 720×348 screen, filled 70% of the way up. Probabilities: down-left 1/3, straight down 1/3, down-right 1/3. <a href="https://bitaskald.com/blog/assets/snow/snow-growing.mp4">Watch this snowfall grow to the top of the screen</a> (19 seconds, 0.9 MB). Each frame adds 50 snowflakes.</figcaption>
 </figure>
 
-I tried a few variations. Each pixel has 9 directions it can go, so I tried different probabilities for different directions. The trees looked visibly different. I remember distinctly wanting to test, but running out of time. I had things to do, and in 1989 tasking your computer with work meant you didn’t get to use it at the same time. MS-DOS. Single tasking. Maybe I could have written a memory-efficient TSR, a program that stays in memory and works in the background, but I didn’t. I pushed it aside to be unanswered until I turned 53.
+I tried a few variations. Each pixel has 8 directions it can go, so I tried different probabilities for different directions. The trees looked visibly different. I remember distinctly wanting to test, but running out of time. I had things to do, and in 1989 tasking your computer with work meant you didn’t get to use it at the same time. MS-DOS. Single tasking. Maybe I could have written a memory-efficient TSR, a program that stays in memory and works in the background, but I didn’t. I pushed it aside to be unanswered until I turned 53.
 
 I revisited it once in my late 30s, writing an emulation in Python that used spheres and random angles, with a continuous distribution of some sort on the forward propagation angle. I froze each sphere when it came within range of another and showed it to a close friend. I remember calling it sewage, and she thought it was distressing that I’d disparage computer art.
 
@@ -63,7 +63,21 @@ To measure this, we fill until the first snowflake reaches the top and then take
 <figcaption>Each dot is the average of 100 runs. The thin lines go from the lowest run to the highest. <a href="https://bitaskald.com/blog/assets/snow/snow-packing.csv">Download all 2,100 results</a>.</figcaption>
 </figure>
 
-The average density was 25.9% at a score of 0 and 25.2% at a score of 1.
+The average density was 25.9% at a score of 0 and 25.2% at a score of 1, a small steady decline.
+
+The idea in the paper drops one point at a time. The program I used here drops many at a time, and they ignore each other until they land. Here are both, with a 1/3, 1/3, 1/3 probability.
+
+<figure>
+<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-one.png" alt="A full screen of branching trees, grown one snowflake at a time." /></p>
+<figcaption><strong>One at a time.</strong> Probabilities: down-left 1/3, straight down 1/3, down-right 1/3. The density of this image is 25.3%.</figcaption>
+</figure>
+
+<figure>
+<p><img src="https://bitaskald.com/blog/assets/snow/white/snow-many.png" alt="A full screen of branching trees, grown with many snowflakes falling at once. It looks much like the one before." /></p>
+<figcaption><strong>Many at a time.</strong> Probabilities: down-left 1/3, straight down 1/3, down-right 1/3. The density of this image is 25.4%.</figcaption>
+</figure>
+
+Over 1,000 runs of each, the average density was 25.1% for one at a time and 25.4% for many at a time. [Download all 2,000 results](https://bitaskald.com/blog/assets/snow/snow-one-or-many.csv).
 
 The source code is in this repository. [REPRODUCING.md](REPRODUCING.md) explains how to run it.
 

@@ -27,10 +27,12 @@ NINE_WAYS = tuple((dx, dy) for dy in (-1, 0, 1) for dx in (-1, 0, 1))
 class Snow:
     """The simulation. Heights count dots up from the ground, which is 0."""
 
-    def __init__(self, width, height, density, drift, rng, fill=0.75, gravity=None):
+    def __init__(self, width, height, density, drift, rng, fill=0.75, gravity=None,
+                 single=False):
         self.density = density
         self.drift = drift     # chance that a flake moves sideways in a step
         self.gravity = gravity  # if set, use the nine-way mode instead of drift
+        self.single = single    # if set, drop one flake at a time
         self.rng = rng
         self.fill = fill
         self.flakes = []       # (x, height) of each flake in flight
@@ -93,8 +95,12 @@ class Snow:
             self.flakes = [self.drifted(x, y) for x, y in self.flakes]
         else:
             self.flakes = [self.wandered(x, y) for x, y in self.flakes]
-            if self.crowded():
-                return
+        if self.single:
+            if not self.flakes:
+                self.flakes.append((self.rng.randrange(self.width), self.height - 1))
+            return
+        if self.gravity is not None and self.crowded():
+            return
         # The fractional part of the expected count becomes a probability.
         for _ in range(int(self.width * self.density + self.rng.random())):
             self.flakes.append((self.rng.randrange(self.width), self.height - 1))
@@ -154,7 +160,7 @@ class Snow:
 def grow(args):
     """Return the snow once its pile is full, without drawing anything."""
     snow = Snow(*args.size, args.density, args.drift, random.Random(args.seed),
-                fill=args.fill, gravity=args.gravity)
+                fill=args.fill, gravity=args.gravity, single=args.single)
     while True:
         snow.settle()
         if snow.full:
@@ -181,7 +187,7 @@ def run(term, args):
         return max(term.width, 1) * DOTS_X, max(term.height, 1) * DOTS_Y
 
     snow = Snow(*size(), args.density, args.drift, random.Random(args.seed),
-                fill=args.fill, gravity=args.gravity)
+                fill=args.fill, gravity=args.gravity, single=args.single)
     shown = []
     paused = False
     due = time.monotonic()
@@ -263,6 +269,8 @@ def main():
                         help='steps per second (default: %(default)s)')
     parser.add_argument('--density', type=positive, default=0.01,
                         help='new flakes per dot column per step (default: %(default)s)')
+    parser.add_argument('--single', action='store_true',
+                        help='drop one flake at a time, ignoring --density')
     motion = parser.add_mutually_exclusive_group()
     motion.add_argument('--drift', type=fraction, default=2 / 3,
                         help='chance of moving left or right instead of straight down: '
