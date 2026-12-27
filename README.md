@@ -57,7 +57,7 @@ I revisited it once in my late 30s, writing an emulation in Python that used sph
 
 So it’s December of 2026 and I remember my December 1988 question that I left unsolved for 38 years. What effect does the random distribution between the three forward angles have on packing density?
 
-In these diagrams and plots the score is the probability that we’ll move down to the left or down to the right instead of just down. A score of 1 means we always move down-left or down-right, with equal probability. A score of 0 means we always move straight down. At 0, we have classical ballistic deposition.
+In these diagrams and plots the score is the probability that we’ll move down to the left or down to the right instead of just down. A score of 1 means we always move down-left or down-right, with equal probability. A score of 0 means we always move straight down. At 0, we have ballistic deposition in its next-nearest-neighbor form, where touching at a corner counts.
 
 I tested that and found that, despite the images looking different, the overall packing density is very similar.
 
