@@ -4,6 +4,8 @@
 
 It was December 1988. I was 15, sitting in front of my mother’s new Packard Bell XT clone with photocopies from that month’s issue of *Scientific American*. I still remember clearly [“Random walks that lead to fractal crowds.”](https://www.scientificamerican.com/article/computer-recreations-1988-12/) I loaded Turbo Pascal 4.0 from a floppy disk and smiled with glee, for I had a high-resolution Hercules display, not text-only MDA and not the lower-resolution CGA. Colors were nice, for games, but giving that up meant my pixel count nearly doubled from 640×200 monochrome pixels on a blurry color monitor to 720×348 monochrome on a crisp, sharp amber display. I wasn’t giving that up for colored text and cyan and magenta graphics.
 
+## The Original Experiment
+
 The idea in the paper was simple: put a single point in the middle of the screen. Place another down, move it around in random directions until it bumps a fixed point and sticks, and repeat the process. I considered this, implemented a draft and found it frightfully slow. The chance of your randomly wandering point contacting the small number of fixed points you had in the beginning was low, low enough that generating an image would have taken hours.
 
 To see how slow, I wrote it again. One point is fixed in the middle of the screen. Each dust mote starts at a random place and moves in one of 8 directions, picked at random each step, until it touches. If a move would take it off any of the four edges of the screen, it stays where it is and picks again, and that still counts as a step. I counted the steps for each of the first 10,000 dust motes.
@@ -21,6 +23,8 @@ To see how slow, I wrote it again. One point is fixed in the middle of the scree
 The first 100 dust motes took about 327,000 steps each on average. The last 100 took about 16,500 each.
 
 Only I never let it run long enough to find that out at the time. I now know my intuition was right: the first 10,000 dust motes require about 628 million steps. 628 million steps, each requiring a call to random, some arithmetic and several memory accesses, are not happening on an XT, not when other people need to use the machine at some point for homework. Including me. In MS-DOS you can’t run more than one task, so I couldn’t use my word processor while this ran. You just can’t leave something running in the background and come back the next day.
+
+## Making It Fast in 1988
 
 So I changed how my version worked. I’d pick a random point at the top of the screen, move it down one step randomly left, right or center until it’s at the bottom of the screen or adjacent to another point. Then leave it. The paper moved a point around randomly in two dimensions. Mine fell left-down, down or right-down.
 
@@ -55,13 +59,13 @@ I tried a few variations. Each pixel has eight directions it can go, so I tried 
 
 I revisited it once in my late 30s, writing an emulation in Python that used spheres and random angles, with a continuous distribution of some sort on the forward propagation angle. I froze each sphere when it came within range of another and showed it to a close friend. I remember calling it sewage, and she thought it was distressing that I’d disparage computer art.
 
+## Thirty-Eight Years Later
+
 So it’s December of 2026 and I remember my December 1988 question that I left unsolved for 38 years. What effect does the random distribution between the three forward angles have on packing density?
 
 In these diagrams and plots the score is the probability that we’ll move down to the left or down to the right instead of just down. A score of 1 means we always move down-left or down-right, with equal probability. A score of 0 means we always move straight down. At 0, we have ballistic deposition in its next-nearest-neighbor form, where touching at a corner counts.
 
 The left and right edges of the screen act like walls. If a snowflake at an edge would move off the screen, it moves down and inward instead. It never comes back in on the other side. That’s how the program I used here works. I don’t remember how I handled edges in 1988.
-
-I tested that and found that, despite the images looking different, the overall packing density is very similar.
 
 <figure>
 <p><img src="https://bitaskald.com/blog/assets/snow/white/snow-1.png" alt="A full screen of tangled, bushy branches with ragged gaps between them." /></p>
@@ -88,7 +92,7 @@ I tested that and found that, despite the images looking different, the overall 
 <figcaption><strong>Score 0.</strong> Probabilities: down-left 0, straight down 1, down-right 0.</figcaption>
 </figure>
 
-To measure this, we fill until the first snowflake reaches the top and then take the density of the bottom 50%: the pixels with snow divided by all of the pixels there. We measured at 0.05 intervals from 1 to 0, with 100 runs at each.
+To measure the packing density, we fill until the first snowflake reaches the top and then take the density of the bottom 50%: the pixels with snow divided by all of the pixels there. We measured at 0.05 intervals from 1 to 0, with 100 runs at each.
 
 <figure>
 <p><img src="https://bitaskald.com/blog/assets/snow/white/snow-packing.svg" alt="Line chart of packing density for scores from 0 to 1. The line is almost flat, going from 25.85 percent at score 0 to 25.25 percent at score 1." /></p>
@@ -96,6 +100,8 @@ To measure this, we fill until the first snowflake reaches the top and then take
 </figure>
 
 The average density was 25.85% at a score of 0 and 25.25% at a score of 1, a small steady decline.
+
+## Measuring the Empty Space
 
 But the images look different. I’m not satisfied saying something looks different; I want to know how to characterize if it’s different.
 
@@ -118,7 +124,9 @@ So I measured the empty space. Go across each row of pixels in the lower 50% of 
 
 The histograms are different. At a score of 0, 29.9% of the gaps are just 1 pixel long. At a score of 1, only 19.7% are. The long gaps go the other way: gaps of 10 or more pixels go from 1.2% of all the gaps to 5.9%.
 
-The average gap grows steadily with the score, from 2.88 pixels to 3.95. That’s 37% longer, while the density only dropped by about 2.3%. There’s almost the same amount of snow, but the more it moves left or right, the longer the gaps in it are.
+The average gap grows steadily with the score, from 2.88 pixels to 3.95. That’s 37% longer, while the density only dropped by about 2.3%, or 0.6 percentage points. There’s almost the same amount of snow, but the more it moves left or right, the longer the gaps in it are.
+
+## One Snowflake at a Time
 
 My 1988 program dropped one point at a time. The program I used here drops many at a time, and they ignore each other until they land. Here are both, with a 1/3, 1/3, 1/3 probability. That’s a score of 2/3.
 
