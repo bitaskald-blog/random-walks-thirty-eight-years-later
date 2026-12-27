@@ -33,13 +33,14 @@ The one-at-a-time and many-at-a-time pictures use the default score of 2/3:
     uv run snow.py --png snow-many.png --fill 1 --seed 1989 \
         --color black --background transparent
 
-Remake the measurements and the video (the video also needs ffmpeg):
+Remake the measurements and the videos (the videos also need ffmpeg):
 
     python3 sweep.py snow-packing.csv
     python3 sweep.py --compare --runs 1000 snow-one-or-many.csv
     python3 gaps.py snow-gaps.csv
     uv run wander.py snow-wander-steps.csv --png snow-wander.png
     uv run video.py snow-growing.mp4
+    uv run video.py wander snow-wander.mp4
 
 ## How it is measured
 
@@ -87,5 +88,5 @@ point takes 0 steps.
 ## License
 
 Copyright 2026 Bitaskáld. The code is licensed under the [Apache License 2.0](LICENSE).
-The essay in [README.md](README.md), with its pictures and video, is licensed under
+The essay in [README.md](README.md), with its pictures and videos, is licensed under
 [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
