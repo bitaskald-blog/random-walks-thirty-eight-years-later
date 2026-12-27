@@ -4,7 +4,7 @@
 
 It was in 1988, when I was 15, as I sat with my mother’s new Packard Bell XT clone in front of me and photocopies from the December 1988 issue of *Scientific American*. I still remember clearly [“Random walks that lead to fractal crowds.”](https://www.scientificamerican.com/article/computer-recreations-1988-12/) I loaded Turbo Pascal 4.0 from a floppy disk and smiled with glee, for I had a high resolution Hercules display, not text-only MDA and not the lower resolution CGA. Colors were nice, for games, but giving that up meant my resolution doubled from 640×200 monochrome pixels on a blurry color monitor to 720×348 monochrome on a crisp, sharp amber display. I wasn’t giving that up for colored text and cyan and magenta graphics.
 
-The idea in the paper was simple: put a single point in the middle of the screen. Place another down, move it around in random directions until it bumps a fixed point and sticks, and repeat the process. I considered this, implemented a draft and found it frightfully slow. The chance of your randomly wandering point contacting the small number of fixed points you had in the beginning was low, low enough that generating an image took hours.
+The idea in the paper was simple: put a single point in the middle of the screen. Place another down, move it around in random directions until it bumps a fixed point and sticks, and repeat the process. I considered this, implemented a draft and found it frightfully slow. The chance of your randomly wandering point contacting the small number of fixed points you had in the beginning was low, low enough that generating an image would have taken hours.
 
 To see how slow, I wrote it again. One point is fixed in the middle of the screen. Each dust mote starts at a random place and moves in one of 8 directions, picked at random each step, until it touches. I counted the steps for each of the first 10,000 dust motes.
 
@@ -20,7 +20,7 @@ To see how slow, I wrote it again. One point is fixed in the middle of the scree
 
 The first 100 dust motes took about 327,000 steps each on average. The last 100 took about 16,500 each.
 
-Only I never let it run long enough to find that out at the time. Half a billion of anything isn’t happening on that hardware, especially with a line of people competing for time on it for homework. Again – MS-DOS, floppies. You just can’t nohup something into the background and come back the next day.
+Only I never let it run long enough to find that out at the time. I now know my intuition was right: the first 10,000 dust motes require about 628 million steps. 628 million operations, including calls to random, are not happening on an XT, not when other people need to use the machine at some point for homework. Including me – in MS-DOS you can’t run more than one task, so I couldn’t use my word processor while this ran. You just can’t leave something running in the background and come back the next day.
 
 So I changed how my version worked. I’d pick a random point at the top of the screen, move it down one step randomly left, right or center until it’s at the bottom of the screen or adjacent to another point. Then leave it. The paper moved a point around randomly in two dimensions. Mine fell left-down, down or right-down.
 
